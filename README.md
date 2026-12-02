@@ -6,14 +6,20 @@ Một plugin free-pi (`api.freepi.ai`) cho magpie, ghép từ ba plugin đang c�
 |---|---|
 | [lizimu0/magpie-freepi](https://github.com/lizimu0/magpie-freepi) | nền: tách `protocol / login / relay / plugin`, khoá token theo origin + `redirect: "error"`, deep-merge giữ override model của người dùng, bảng context theo model, dedupe turn bằng sha256, version tự bám `latest` |
 | [baijiu666/magpie-FreePI](https://github.com/baijiu666/magpie-FreePI) | kỷ luật lỗi: dán Bearer token làm phương thức đăng nhập thứ hai, `/session/reset` khi `concurrent_session`, 429 `concurrent` chờ `Retry-After`, `402`/`model_requires_credits` → 429 để magpie đổi account, tài liệu mã lỗi |
-| aqiu817/magpie-freepi | cách đọc quota: `/me` → cửa sổ “今日额度” credits (hoặc USD), `resetsAt` UTC |
+| [aqiu817/magpie-freepi](https://github.com/aqiu817/magpie-freepi) | cách đọc quota: `/me` → cửa sổ “今日额度” credits (hoặc USD), `resetsAt` UTC |
 
 Provider id vẫn là **`freepi`** để dùng thay trực tiếp cho plugin đang cài.
+
+## Ghi công
+
+Bản này là bản ghép, không phải sản phẩm độc lập: phần lớn mã và tài liệu đến từ ba repo trên (MIT / Apache-2.0), và chúng đến lượt mình là bản dịch ngược giao thức của [free-pi-cli](https://www.npmjs.com/package/free-pi-cli). Không liên kết với free-pi.
+
 
 ## Cài
 
 ```sh
-magpie plugin add ./magpie-freepi-hybrid          # hoặc một folder path
+magpie plugin add github:van90bg/magpie-freepi-hybrid   # từ GitHub (public)
+magpie plugin add ./magpie-freepi-hybrid                # hoặc từ folder đã clone
 magpie plugin login freepi                        # chọn "浏览器登录" hoặc "粘贴 Bearer token"
 ```
 
