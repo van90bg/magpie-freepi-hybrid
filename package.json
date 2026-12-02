@@ -1,0 +1,53 @@
+{
+  "name": "magpie-freepi-hybrid",
+  "version": "0.1.0",
+  "description": "free-pi (api.freepi.ai) provider plugin for magpie — hybrid: lizimu0's structure + security, baijiu666's retry discipline, aqiu817's daily-credit meter; browser or pasted-token sign-in",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "lib",
+    "scripts",
+    "README.md",
+    "AGENTS.md",
+    "ERROR-CODES.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lizimu0/magpie-freepi.git"
+  },
+  "homepage": "https://github.com/lizimu0/magpie-freepi#readme",
+  "bugs": {
+    "url": "https://github.com/lizimu0/magpie-freepi/issues"
+  },
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "opencode",
+    "opencode-plugin",
+    "freepi",
+    "free-pi"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.3.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node scripts/check.mjs"
+  },
+  "magpie": {
+    "name": "FreePI",
+    "icon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='32' fill='%23f8fafc' font-family='Georgia,serif'%3E%CF%80%3C/text%3E%3C/svg%3E",
+    "maxConcurrency": 1,
+    "summary": {
+      "en": "Sign in to FreePI inside Magpie and forward agent requests straight to api.freepi.ai. No local free-pi-cli.",
+      "zh": "在 Magpie 里登录 FreePI，agent 的请求直接转发到 api.freepi.ai。不需要本机 free-pi-cli。"
+    }
+  }
+}
