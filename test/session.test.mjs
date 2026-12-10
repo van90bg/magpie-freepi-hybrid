@@ -1,8 +1,10 @@
+import "../scripts/testenv.mjs"
+
 import assert from "node:assert/strict"
 import test from "node:test"
 
 import { resetCatalogCache } from "../lib/protocol.mjs"
-import { createRelay, resetSessions } from "../lib/relay.mjs"
+import { createRelay, dropSession, resetSessions } from "../lib/relay.mjs"
 
 function catalog() {
   return new Response(JSON.stringify({ latest: "0.6.28", min: "0.6.28", models: [{ id: "particle", free: true }] }), {
@@ -71,4 +73,36 @@ test("chat carries the 0.6.28 client headers the version gate reads", async () =
   assert.equal(chatCall.headers.get("x-ad-context"), "none")
   assert.equal(chatCall.headers.get("authorization"), "Bearer token-account-one")
   assert.ok(chatCall.headers.get("x-turn-id"))
+})
+
+test("the session lease survives a host restart, so one account stays one client", async () => {
+  resetSessions()
+  resetCatalogCache()
+  const first = relayWithSpy()
+  await chat(first.relay, "token-account-one")
+  const before = first.calls.filter((call) => call.url.endsWith("/chat/completions")).at(-1).headers.get("x-session-id")
+
+  // Host restarted: the in-memory map is gone, the state file is not.
+  resetSessions()
+  const second = relayWithSpy()
+  await chat(second.relay, "token-account-one")
+  const after = second.calls.filter((call) => call.url.endsWith("/chat/completions")).at(-1).headers.get("x-session-id")
+
+  assert.equal(after, before, "a restart must reuse the lease, not mint a second client")
+})
+
+test("a dead account's lease is forgotten, so the next sign-in starts clean", async () => {
+  resetSessions()
+  resetCatalogCache()
+  const first = relayWithSpy()
+  await chat(first.relay, "token-dead")
+  const before = first.calls.filter((call) => call.url.endsWith("/chat/completions")).at(-1).headers.get("x-session-id")
+
+  dropSession("https://api.freepi.ai", "token-dead")
+  resetSessions()
+  const second = relayWithSpy()
+  await chat(second.relay, "token-dead")
+  const after = second.calls.filter((call) => call.url.endsWith("/chat/completions")).at(-1).headers.get("x-session-id")
+
+  assert.notEqual(after, before)
 })

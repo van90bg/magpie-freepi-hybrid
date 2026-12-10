@@ -1,3 +1,4 @@
+import "../scripts/testenv.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -86,4 +87,55 @@ test("usage window falls back to the next UTC midnight", async () => {
   assert.equal(usage.windows[0].amount, 132);
   assert.equal(usage.windows[0].limit, 4000);
   assert.match(usage.windows[0].resetsAt, /T00:00:00\.000Z$/);
+});
+
+test("options.direct bypasses magpie's proxy chain", async () => {
+  resetPluginState();
+  const seen = [];
+  const fetch = async (_url, init) => {
+    seen.push(init?.proxy);
+    return catalogResponse([{ id: "particle", display_name: "Particle-1", free: true }]);
+  };
+  const plugin = createFreepiPlugin({ fetch });
+  const out = await plugin({ magpie: { options: { direct: true } } });
+  await out.provider.models({ models: {} });
+  assert.equal(seen.at(-1), false, "direct must send proxy: false");
+});
+
+test("the account card counts banner impressions reported by this process", async () => {
+  resetPluginState();
+  const fetch = async (url) => {
+    const target = String(url);
+    if (target.endsWith("/client-version")) {
+      return catalogResponse([{ id: "particle", display_name: "Particle-1", free: true }]);
+    }
+    if (target.includes("/ads/next")) {
+      return new Response(JSON.stringify({ ad_id: "ad-1", click_token: "click-1", source: "house" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    if (target.endsWith("/ads/impression")) {
+      return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (target.endsWith("/me")) {
+      return new Response(JSON.stringify({ handle: "h", allowance_credits: 100, remaining_credits_today: 90 }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+    return new Response("data: ok\n\n", { status: 200, headers: { "content-type": "text/event-stream" } });
+  };
+  const plugin = createFreepiPlugin({ fetch });
+  const out = await plugin({});
+  const loader = await out.auth.loader(async () => ({ type: "oauth", access: "tok-impressions" }));
+  await loader.fetch("https://api.freepi.ai/v1/chat/completions", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ model: "particle", messages: [{ role: "user", content: "hi" }] }),
+  });
+  const usage = await out.auth.usage(async () => ({ type: "oauth", access: "tok-impressions" }));
+  const aside = usage.windows.find((window) => window.name === "曝光");
+  assert.ok(aside, "expected an impression aside window");
+  assert.equal(aside.display, "1 banner");
 });

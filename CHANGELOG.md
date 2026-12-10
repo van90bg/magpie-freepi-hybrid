@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0 — 2026-12-10
+
+- **Lease bền qua restart**: `x-session-id` giờ lưu theo `${origin}:${tokenHash}` trong
+  `${MAGPIE_FREEPI_DIR:-~/.magpie-freepi}/sessions.json` (0600, tối đa 128 mục). Trước đây id sinh
+  bằng `randomUUID()` trong RAM nên restart magpie là mất lease, và upstream có thể coi là client
+  thứ hai. File chỉ chứa hash token, không chứa token; `401`/`dropSession` xoá mục đó.
+- **Fallback catalog 3 → 32 model**, chụp từ `GET /client-version` ngày 2026-12-10, kèm `access`
+  và `usage_x` để badge free/倍率 vẫn đúng khi upstream không truy cập được.
+- **Option `direct`**: bỏ proxy chain của magpie cho provider này (`proxy: false`), đọc từ
+  `input.magpie.options` hoặc tham số thứ hai. Mặc định vẫn đi qua chain.
+- **Cửa sổ “曝光”**: đếm số banner impression đã báo trong process này, hiện ở thẻ account dưới
+  dạng aside window (không dùng cho routing).
+- Test: 41 → 45 (lease bền qua restart, xoá lease khi 401, `direct`, đếm impression).
+  `npm run check`: 17 → 19 kiểm.
+
 ## 0.1.0 — 2026-12-02
 
 Bản gộp đầu tiên, dựng từ ba plugin free-pi đang có.

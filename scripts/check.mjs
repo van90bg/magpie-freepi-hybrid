@@ -39,6 +39,9 @@ ok("model entries set cost 0", entryModel.cost?.input === 0 && entryModel.cost?.
 ok("capabilities are booleans", typeof entryModel.capabilities?.reasoning === "boolean" && typeof entryModel.capabilities?.toolcall === "boolean")
 ok("context window is a positive number", contextWindowFor(entryModel.id) > 0)
 ok("image support is a boolean", typeof supportsImage("deepseek-v4.1-flash") === "boolean")
+ok("fallback catalog mirrors the live catalog (>= 30 models)", fallbackEntries().length >= 30, String(fallbackEntries().length))
+const storeSource = readFileSync(join(root, "lib/session-store.mjs"), "utf8")
+ok("session store persists ids, never credentials", !/authorization|Bearer|eyJ/u.test(storeSource))
 
 const sources = []
 const walk = (dir) => {
