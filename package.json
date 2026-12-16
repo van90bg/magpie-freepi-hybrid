@@ -1,7 +1,7 @@
 {
   "name": "magpie-freepi-hybrid",
-  "version": "0.2.0",
-  "description": "free-pi (api.freepi.ai) provider plugin for magpie — hybrid: lizimu0's structure + security, baijiu666's retry discipline, aqiu817's daily-credit meter; browser or pasted-token sign-in, durable session lease, 32-model fallback, direct option",
+  "version": "0.2.1",
+  "description": "free-pi (api.freepi.ai) provider plugin for magpie — hybrid: lizimu0's structure + security, baijiu666's retry discipline, aqiu817's daily-credit meter; browser or pasted-token sign-in, durable session lease, 32-model fallback, direct option, strip promo banner option",
   "type": "module",
   "main": "./index.mjs",
   "exports": {

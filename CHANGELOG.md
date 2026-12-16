@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — 2026-12-16
+
+- **Strip promo banner (response-side)**: upstream chèn promo `Using free-pi from another tool?` bọc bằng marker vô hình `U+2063/U+2060` vào completion. Plugin giờ bỏ span đó khỏi `content` và `reasoning_content` của response JSON/SSE, kể cả marker bị cắt qua nhiều delta/chunk; giữ nguyên các dòng SSE không phải JSON và không sửa lịch sử gửi upstream.
+- **Option `stripBanner`**: mặc định bật (`stripBanner: false` để tắt), đọc từ `input.magpie.options` hoặc tham số thứ hai như `direct`.
+- Test: 45 → 52 (unit cho marker/strip JSON/SSE + tích hợp relay/plugin). `npm run check`: vẫn 19 kiểm.
+
 ## 0.2.0 — 2026-12-10
 
 - **Lease bền qua restart**: `x-session-id` giờ lưu theo `${origin}:${tokenHash}` trong
